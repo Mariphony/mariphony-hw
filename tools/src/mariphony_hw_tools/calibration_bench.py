@@ -28,6 +28,70 @@ class PlatformType(StrEnum):
     GLIDER = "glider"
 
 
+class GumUncertaintyBudget(BaseModel):
+    """JCGM 100:2008 (GUM / ISO/IEC Guide 98-3) uncertainty inputs for HIL calibration."""
+
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    hydrophone_sensitivity_u_db: float = Field(default=0.35, ge=0.0, le=5.0)
+    preamp_resistor_tolerance_pct: float = Field(default=0.1, ge=0.0, le=10.0)
+    adc_vref_drift_ppm: float = Field(default=50.0, ge=0.0, le=5000.0)
+    temperature_drift_db_per_c: float = Field(default=0.015, ge=0.0, le=1.0)
+    delta_temp_c: float = Field(default=15.0, ge=0.0, le=60.0)
+    coverage_factor_k: float = Field(default=2.0, ge=1.0, le=3.0)
+
+
+class GumUncertaintyResult(BaseModel):
+    """GUM combined standard uncertainty ``u_c`` and expanded uncertainty ``U``."""
+
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    standard_uncertainty_hydrophone_db: float
+    standard_uncertainty_preamp_gain_db: float
+    standard_uncertainty_adc_vref_db: float
+    standard_uncertainty_temperature_db: float
+    combined_standard_uncertainty_db: float
+    coverage_factor_k: float
+    expanded_uncertainty_db: float
+    coverage_probability_pct: float
+
+
+def compute_gum_uncertainty(budget: GumUncertaintyBudget | None = None) -> GumUncertaintyResult:
+    """Propagate calibration uncertainty via JCGM 100:2008 (GUM) law of propagation.
+
+    Combines Type A/B hydrophone standard uncertainty with rectangular Type B
+    bounds (``a / sqrt(3)``) for thin-film preamp gain resistors, ADC voltage
+    reference drift, and deployment temperature drift using exact logarithmic
+    sensitivity coefficients ``c = 20 / ln(10)``.
+    """
+    b = budget or GumUncertaintyBudget()
+    db_per_frac = 20.0 / math.log(10.0)
+    inv_sqrt3 = 1.0 / math.sqrt(3.0)
+
+    u_hyd = b.hydrophone_sensitivity_u_db
+    # Two uncorrelated gain-setting resistors with rectangular +/- tol% bounds
+    u_gain = math.sqrt(2.0) * db_per_frac * (b.preamp_resistor_tolerance_pct / 100.0) * inv_sqrt3
+    # ADC voltage reference rectangular +/- ppm drift
+    u_vref = db_per_frac * (b.adc_vref_drift_ppm * 1e-6) * inv_sqrt3
+    # Thermal sensitivity drift over +/- (delta_temp_c / 2) rectangular range
+    u_temp = (b.temperature_drift_db_per_c * (0.5 * b.delta_temp_c)) * inv_sqrt3
+
+    u_c = math.sqrt(u_hyd**2 + u_gain**2 + u_vref**2 + u_temp**2)
+    expanded_u = b.coverage_factor_k * u_c
+    cov_pct = 95.45 if abs(b.coverage_factor_k - 2.0) < 0.05 else 68.27
+
+    return GumUncertaintyResult(
+        standard_uncertainty_hydrophone_db=round(u_hyd, 5),
+        standard_uncertainty_preamp_gain_db=round(u_gain, 5),
+        standard_uncertainty_adc_vref_db=round(u_vref, 6),
+        standard_uncertainty_temperature_db=round(u_temp, 5),
+        combined_standard_uncertainty_db=round(u_c, 5),
+        coverage_factor_k=b.coverage_factor_k,
+        expanded_uncertainty_db=round(expanded_u, 4),
+        coverage_probability_pct=cov_pct,
+    )
+
+
 class CalibrationBundle(BaseModel):
     """Validated calibration export combining hardware metadata and channel curves.
 
@@ -39,6 +103,8 @@ class CalibrationBundle(BaseModel):
         Validated ``mariphony-spec`` ``SensorHardwareMetadata`` record.
     calibration_curves
         List of validated ``mariphony-spec`` ``CalibrationCurve`` records.
+    gum_uncertainty
+        JCGM 100:2008 (GUM) combined and expanded (k=2) uncertainty budget.
     platform_self_noise_notes
         Engineering notes describing platform flow/thruster/electronics noise floor.
     """
@@ -48,6 +114,7 @@ class CalibrationBundle(BaseModel):
     platform: PlatformType
     hardware_metadata: SensorHardwareMetadata
     calibration_curves: list[CalibrationCurve] = Field(min_length=1)
+    gum_uncertainty: GumUncertaintyResult
     platform_self_noise_notes: str = Field(min_length=1)
 
 
@@ -136,6 +203,7 @@ def run_bench_calibration(
     calibration_date: date | None = None,
     measured_frequencies_hz: list[float] | None = None,
     measured_sensitivities_db: list[float] | None = None,
+    gum_budget: GumUncertaintyBudget | None = None,
 ) -> CalibrationBundle:
     """Run HIL bench calibration and construct a validated ``mariphony-spec`` bundle.
 
@@ -192,13 +260,19 @@ def run_bench_calibration(
         supports_synchronized_channels=True,
     )
 
+    gum = compute_gum_uncertainty(gum_budget)
+
     hydrophone_curve = CalibrationCurve(
         channel_type=SensorChannelType.HYDROPHONE_PRESSURE,
         frequency_hz=freqs,
         sensitivity_db=sens,
         calibration_date=cal_date,
-        method="HIL pistonphone + comparison tank sweep (10 Hz - 20 kHz)",
-        uncertainty_db=0.75,
+        method=(
+            "HIL pistonphone + comparison tank sweep (10 Hz - 20 kHz); "
+            f"JCGM 100:2008 GUM u_c={gum.combined_standard_uncertainty_db:.3f} dB, "
+            f"U(k={gum.coverage_factor_k:.1f})={gum.expanded_uncertainty_db:.3f} dB"
+        ),
+        uncertainty_db=round(gum.expanded_uncertainty_db, 4),
     )
 
     accel_freqs = [10.0, 50.0, 200.0, 500.0, 1000.0]
@@ -223,6 +297,7 @@ def run_bench_calibration(
         platform=platform,
         hardware_metadata=hw_meta,
         calibration_curves=[hydrophone_curve, *vector_curves],
+        gum_uncertainty=gum,
         platform_self_noise_notes=(
             f"Platform={platform.value}; AFE=LSK170+OPA2140 ({gain_db:.1f} dB); "
             f"ADC={adc_bit_depth}-bit @ {sample_rate_hz:.0f} Hz"

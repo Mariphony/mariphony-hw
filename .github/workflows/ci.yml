@@ -64,3 +64,12 @@ jobs:
 
       - name: Run CTest unit suite
         run: ctest --test-dir firmware/build --output-on-failure
+
+      - name: Optional KiCad ERC/DRC check (when kicad-cli is present)
+        run: |
+          if command -v kicad-cli >/dev/null 2>&1; then
+            kicad-cli sch erc --exit-code-violations electronics/kicad/mariphony_node.kicad_sch
+            kicad-cli pcb drc --exit-code-violations electronics/kicad/mariphony_node.kicad_pcb
+          else
+            echo "kicad-cli not installed on runner; S-expression & BOM parity verified in pytest."
+          fi

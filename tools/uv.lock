@@ -418,7 +418,7 @@ provides-extras = ["dev"]
 [[package]]
 name = "mariphony-spec"
 version = "0.1.0"
-source = { git = "https://github.com/Mariphony/mariphony-spec.git#65b55436ddd3a6e0c9620f2799a5980a411c9dfc" }
+source = { git = "https://github.com/Mariphony/mariphony-spec.git#64828992d6041aa476bd98d405d76686778058aa" }
 dependencies = [
     { name = "jsonschema" },
     { name = "pydantic" },

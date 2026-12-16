@@ -1,0 +1,19 @@
+cff-version: 1.2.0
+title: "mariphony-hw: Open-Source 4-Channel Hydrophone & Vector-Sensor Hardware, KiCad PCB, Parametric CAD, and C11 Edge-AI Firmware"
+message: "If you use mariphony-hw in your research or deployments, please cite it using the metadata from this file."
+type: software
+authors:
+  - alias: Alphalite07
+    email: anbuvetri22@gmail.com
+repository-code: "https://github.com/Mariphony/mariphony-hw"
+url: "https://github.com/Mariphony/mariphony-hw"
+license: Apache-2.0
+version: "0.2.0-dev"
+date-released: "2026-12-16"
+keywords:
+  - open-hardware
+  - hydrophone
+  - vector-sensor
+  - kicad
+  - embedded-c
+  - jcgm-100-2008

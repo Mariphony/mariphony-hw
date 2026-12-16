@@ -9,10 +9,12 @@ add_library(mariphony_fw STATIC
     src/ring_buffer.c
     src/telemetry_packet.c
     src/edge_runner.c
+    hal/stm32u5_esp32s3_hal.c
 )
 
 target_include_directories(mariphony_fw PUBLIC
     ${CMAKE_CURRENT_SOURCE_DIR}/src
+    ${CMAKE_CURRENT_SOURCE_DIR}/hal
 )
 
 if(MSVC)
@@ -42,3 +44,11 @@ else()
     target_link_libraries(test_edge_runner PRIVATE mariphony_fw)
 endif()
 add_test(NAME edge_runner_tests COMMAND test_edge_runner)
+
+add_executable(test_hal_bridge tests/test_hal_bridge.c)
+if(UNIX)
+    target_link_libraries(test_hal_bridge PRIVATE mariphony_fw m)
+else()
+    target_link_libraries(test_hal_bridge PRIVATE mariphony_fw)
+endif()
+add_test(NAME hal_bridge_tests COMMAND test_hal_bridge)
