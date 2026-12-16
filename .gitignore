@@ -221,3 +221,23 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Mariphony workspace, firmware build & media artifacts
+.venv/
+node_modules/
+dist/
+build/
+firmware/build/
+__pycache__/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+.env
+*.wav
+*.zarr
+*.db
+*.sqlite*
+.DS_Store
+Thumbs.db
+

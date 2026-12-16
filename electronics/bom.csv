@@ -1,0 +1,17 @@
+designator,qty,part_number,manufacturer,category,description,unit_cost_usd,extended_cost_usd,supplier_notes
+HYD1,1,PZT-5H-CYL-25x20,Steminc,Sensor,Piezoelectric ceramic cylinder hydrophone element (25mm OD x 20mm H) in polyurethane pot,28.50,28.50,Open potting mold in cad/
+Q1,1,LSK170A,Linear Integrated Systems,Analog Front-End,Ultra-low-noise N-channel JFET (0.9 nV/rtHz) for hydrophone charge/voltage preamp,3.80,3.80,TO-92 or SOT-23
+U1,1,OPA2140AID,Texas Instruments,Analog Front-End,Dual precision JFET-input low-noise op-amp (5.1 nV/rtHz) for gain + Sallen-Key AAF,4.90,4.90,SOIC-8
+U2,1,ADXL355BEZ,Analog Devices,Vector Sensor,Ultra-low-noise 3-axis MEMS accelerometer (22.5 ug/rtHz) for particle-motion vector sensing,24.00,24.00,LCC-14 mounted on end-cap boss
+J_GEO,1,BM04B-GHS-TBT,JST,Connector,4-pin differential seabed geophone input header (Vx/Vy/Vz/GND),0.45,0.45,Optional external seabed geophone
+U3,1,ADS131M04IPWR,Texas Instruments,ADC,24-bit 4-channel simultaneous-sampling delta-sigma ADC (up to 64 kSPS SPI),4.60,4.60,TSSOP-20
+U4,1,ESP32-S3-WROOM-1-N16R8,Espressif,MCU,Dual-core Xtensa LX7 MCU with vector SIMD for INT8 Edge-AI + 8MB PSRAM + 16MB Flash,4.20,4.20,Alternative: STM32U575RIT6
+U5,1,SX1262IMLTRT,Semtech,Telemetry,Sub-GHz LoRa transceiver (+22 dBm) for coastal surface buoy relay,5.10,5.10,QFN-24
+J_SAT,1,HDR-2x05-1.27,Molex,Telemetry,Iridium 9603N / Swarm M138 SBD satellite modem expansion header,1.10,1.10,Header only; modem optional
+J_PPS,1,HDR-1x04-2.54,Molex,Sync,Multi-modal 1PPS + hardware trigger pin header for eDNA sampler and camera sync,0.35,0.35,3.3V isolated trigger
+U6,1,TPS62840DLCR,Texas Instruments,Power,60 nA Iq ultra-low-quiescent buck converter (3.3V digital rail),1.65,1.65,VSON-8
+U7,1,TPS7A2033PDBVR,Texas Instruments,Power,Ultra-low-noise 3.3V LDO for analog front-end and ADC AVDD,0.75,0.75,SOT-23-5
+BT1,4,ER34615-3.6V,EVE Energy,Power,D-cell Li-SOCl2 primary battery (19 Ah @ 3.6V each; 2S2P 7.2V 38 Ah pack),11.50,46.00,273.6 Wh total pack
+PCB1,1,MARIPHONY-AFE-REV1,OSH Park / JLCPCB,PCB,4-layer ENIG impedance-controlled analog/digital split-plane PCB,6.50,6.50,Open KiCad/SPICE source
+MECH1,1,HOUSING-POM-90,Xometry / DIY Lathe,Mechanical,POM/Delrin coastal housing + AS568-232 Viton O-rings + C11000 Cu shroud + M10 penetrator,42.00,42.00,Parametric cad/coastal_node.scad
+PASSIVES,1,KIT-0603-C0G-0.1PCT,Yageo / Murata,Passives,C0G/NP0 filter capacitors + 0.1% thin-film resistors + TVS ESD array,6.80,6.80,Low-microphonic C0G only

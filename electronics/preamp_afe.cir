@@ -1,0 +1,66 @@
+* =============================================================================
+* Mariphony 4-Channel Hydrophone Analog Front-End (JFET Preamp + Sallen-Key AAF)
+* =============================================================================
+* Topology:
+*   1. Piezo hydrophone Norton/Thevenin equivalent (Cp = 4.7 nF, Rleak = 100 MOhm)
+*   2. Ultra-low-noise LSK170 N-JFET common-source input stage (G ~ 23.8 dB)
+*   3. Non-inverting op-amp gain stage (G ~ 20.8 dB, total ~44.6 dB mid-band)
+*   4. 2nd-order Unity-Gain Sallen-Key Butterworth Anti-Aliasing Filter (fc = 23.74 kHz, Q = 0.7071)
+*
+* Validated for ngspice / LTspice AC & transient simulation.
+* =============================================================================
+
+.title Mariphony Hydrophone Preamp and Anti-Aliasing Filter
+
+* --- Power Supplies (matches U7 TPS7A2033 3.3 V analog rail in bom.csv) ---
+Vdd vdd 0 DC 3.3
+Vss vss 0 DC 0.0
+Vcm vcm 0 DC 1.65
+
+* --- Piezo Hydrophone Equivalent Source (1 mV AC / 1 kHz test tone) ---
+Vhyd n_src 0 DC 0 AC 1m SIN(0 1m 1k)
+Cp n_src n_gate 4.7n
+Rleak n_gate 0 100Meg
+
+* --- Stage 1: LSK170 Ultra-Low-Noise JFET Input Stage ---
+* Bias resistor sets Id ~ 2.0 mA
+J1 n_drain n_gate n_src_jfet NJF_LSK170
+Rd vdd n_drain 1.2k
+Rs n_src_jfet 0 150
+Cs n_src_jfet 0 100u
+
+* AC coupling into op-amp gain stage (fc_hp ~ 1.6 Hz)
+Cac1 n_drain n_amp_in 1u
+Rbias n_amp_in vcm 100k
+
+* --- Stage 2: Low-Noise Op-Amp Gain Stage (Gain = 1 + R2/R1 = 11x ~ 20.8 dB) ---
+Xop1 n_amp_in n_fb vdd vss n_gain_out IDEAL_OPAMP
+R1 n_fb n_ref_c 1k
+Cref n_ref_c vcm 10u
+R2 n_fb n_gain_out 10k
+
+* --- Stage 3: 2nd-Order Sallen-Key Butterworth AAF (fc = 23.74 kHz, Q = 0.7071) ---
+* R3 = R4 = 3.16 kOhm, C1 = 3.0 nF, C2 = 1.5 nF -> C1/C2 = 2.0 => Q = 0.7071
+R3 n_gain_out n_sk1 3.16k
+R4 n_sk1 n_sk2 3.16k
+C1 n_sk1 n_aaf_out 3.0n
+C2 n_sk2 vcm 1.5n
+Xop2 n_sk2 n_aaf_out vdd vss n_aaf_out IDEAL_OPAMP
+
+* ADC Load Model (ADS131M04 differential input impedance)
+Rload n_aaf_out vcm 100k
+Cload n_aaf_out vcm 20p
+
+* --- Models & Subcircuits ---
+.model NJF_LSK170 NJF(Vto=-0.6 Beta=25m Lambda=10m Rd=5 Rs=5 Cgs=20p Cgd=6p)
+
+.subckt IDEAL_OPAMP inp inm vp vn out
+Egain n_int 0 VALUE = { LIMIT(1e5 * V(inp, inm), V(vn), V(vp)) }
+Rout n_int out 10
+.ends IDEAL_OPAMP
+
+* --- Simulation Directives ---
+.ac dec 50 1 200k
+.tran 10u 5m
+
+.end
