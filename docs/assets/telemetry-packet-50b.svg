@@ -1,0 +1,101 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 300" width="1200" height="300" role="img" aria-label="Mariphony 50-Byte Binary Telemetry Packet Layout">
+  <rect width="1200" height="300" fill="#09090B" />
+  <rect x="0.5" y="0.5" width="1199" height="299" fill="none" stroke="#27272A" />
+
+  <text x="32" y="38" font-family="Inter, -apple-system, sans-serif" font-size="16" font-weight="700" fill="#FAFAFA">MARIPHONY 50-BYTE BINARY SATELLITE / LoRa ACOUSTIC ALERT PACKET</text>
+  <text x="1168" y="38" text-anchor="end" font-family="ui-monospace, monospace" font-size="11" fill="#38BDF8">BIG-ENDIAN · C11 ↔ PYTHON PARITY · CRC-16-CCITT (0x1021)</text>
+
+  <!-- Row 1: Bytes 0..27 (28 bytes across 1136px -> 40.57px/byte) -->
+  <text x="32" y="74" font-family="ui-monospace, monospace" font-size="10" fill="#71717A" letter-spacing="1.1">BYTES 0..27 — HEADER, IDENTITY, TIMESTAMP &amp; WGS84 GEOLOCATION</text>
+
+  <g font-family="ui-monospace, monospace">
+    <!-- 0..1 Magic 2B -->
+    <rect x="32" y="84" width="81" height="68" rx="4" fill="#0F0F12" stroke="#71717A" stroke-width="1.3" />
+    <text x="72" y="112" text-anchor="middle" font-size="11.5" font-weight="700" fill="#FAFAFA">magic</text>
+    <text x="72" y="130" text-anchor="middle" font-size="9.5" fill="#A1A1AA">0x4D50 · 2B</text>
+    <text x="72" y="166" text-anchor="middle" font-size="9" fill="#71717A">0..1</text>
+
+    <!-- 2 Ver 1B -->
+    <rect x="117" y="84" width="44" height="68" rx="4" fill="#0F0F12" stroke="#71717A" stroke-width="1.3" />
+    <text x="139" y="112" text-anchor="middle" font-size="11" font-weight="700" fill="#FAFAFA">ver</text>
+    <text x="139" y="130" text-anchor="middle" font-size="9" fill="#A1A1AA">1B</text>
+    <text x="139" y="166" text-anchor="middle" font-size="9" fill="#71717A">2</text>
+
+    <!-- 3 Flags 1B -->
+    <rect x="165" y="84" width="54" height="68" rx="4" fill="#0F0F12" stroke="#10B981" stroke-width="1.3" />
+    <text x="192" y="112" text-anchor="middle" font-size="11" font-weight="700" fill="#FAFAFA">flags</text>
+    <text x="192" y="130" text-anchor="middle" font-size="9" fill="#10B981">PPS · 1B</text>
+    <text x="192" y="166" text-anchor="middle" font-size="9" fill="#71717A">3</text>
+
+    <!-- 4..11 node_id 8B -->
+    <rect x="223" y="84" width="314" height="68" rx="4" fill="#0F0F12" stroke="#38BDF8" stroke-width="1.3" />
+    <text x="380" y="112" text-anchor="middle" font-size="12" font-weight="700" fill="#FAFAFA">node_id (uint64 BE)</text>
+    <text x="380" y="130" text-anchor="middle" font-size="10" fill="#38BDF8">Unique 64-bit hardware identifier · 8 bytes</text>
+    <text x="380" y="166" text-anchor="middle" font-size="9" fill="#71717A">4..11</text>
+
+    <!-- 12..19 timestamp_utc_ms 8B -->
+    <rect x="541" y="84" width="314" height="68" rx="4" fill="#0F0F12" stroke="#38BDF8" stroke-width="1.3" />
+    <text x="698" y="112" text-anchor="middle" font-size="12" font-weight="700" fill="#FAFAFA">timestamp_utc_ms (uint64 BE)</text>
+    <text x="698" y="130" text-anchor="middle" font-size="10" fill="#38BDF8">UTC epoch ms (PPS disciplined) · 8 bytes</text>
+    <text x="698" y="166" text-anchor="middle" font-size="9" fill="#71717A">12..19</text>
+
+    <!-- 20..23 lat_e7 4B -->
+    <rect x="859" y="84" width="152" height="68" rx="4" fill="#0F0F12" stroke="#10B981" stroke-width="1.3" />
+    <text x="935" y="112" text-anchor="middle" font-size="11.5" font-weight="700" fill="#FAFAFA">lat_e7 (int32)</text>
+    <text x="935" y="130" text-anchor="middle" font-size="9.5" fill="#10B981">WGS84 ×1e7 · 4B</text>
+    <text x="935" y="166" text-anchor="middle" font-size="9" fill="#71717A">20..23</text>
+
+    <!-- 24..27 lon_e7 4B -->
+    <rect x="1015" y="84" width="153" height="68" rx="4" fill="#0F0F12" stroke="#10B981" stroke-width="1.3" />
+    <text x="1091" y="112" text-anchor="middle" font-size="11.5" font-weight="700" fill="#FAFAFA">lon_e7 (int32)</text>
+    <text x="1091" y="130" text-anchor="middle" font-size="9.5" fill="#10B981">WGS84 ×1e7 · 4B</text>
+    <text x="1091" y="166" text-anchor="middle" font-size="9" fill="#71717A">24..27</text>
+  </g>
+
+  <!-- Row 2: Bytes 28..49 (22 bytes) -->
+  <text x="32" y="196" font-family="ui-monospace, monospace" font-size="10" fill="#71717A" letter-spacing="1.1">BYTES 28..49 — ACOUSTIC ONTOLOGY, LEVELS, BATTERY &amp; CRC-16-CCITT</text>
+
+  <g font-family="ui-monospace, monospace">
+    <!-- 28..39 ontology_code 12B -->
+    <rect x="32" y="206" width="538" height="64" rx="4" fill="#0F0F12" stroke="#F59E0B" stroke-width="1.3" />
+    <text x="301" y="232" text-anchor="middle" font-size="12" font-weight="700" fill="#FAFAFA">ontology_code (12B ASCII, zero-padded)</text>
+    <text x="301" y="250" text-anchor="middle" font-size="10" fill="#F59E0B">mariphony-spec taxon / source code (e.g. BIO.CET.ZIP, ANT.VES.COM)</text>
+    <text x="301" y="285" text-anchor="middle" font-size="9" fill="#71717A">28..39</text>
+
+    <!-- 40 conf 1B -->
+    <rect x="574" y="206" width="66" height="64" rx="4" fill="#0F0F12" stroke="#A78BFA" stroke-width="1.3" />
+    <text x="607" y="232" text-anchor="middle" font-size="11" font-weight="700" fill="#FAFAFA">conf</text>
+    <text x="607" y="250" text-anchor="middle" font-size="9" fill="#A78BFA">u8 · 1B</text>
+    <text x="607" y="285" text-anchor="middle" font-size="9" fill="#71717A">40</text>
+
+    <!-- 41..42 spl_db_x100 2B -->
+    <rect x="644" y="206" width="114" height="64" rx="4" fill="#0F0F12" stroke="#38BDF8" stroke-width="1.3" />
+    <text x="701" y="232" text-anchor="middle" font-size="11" font-weight="700" fill="#FAFAFA">spl_db_x100</text>
+    <text x="701" y="250" text-anchor="middle" font-size="9" fill="#38BDF8">0.01 dB µPa · 2B</text>
+    <text x="701" y="285" text-anchor="middle" font-size="9" fill="#71717A">41..42</text>
+
+    <!-- 43..44 accel_db_x100 2B -->
+    <rect x="762" y="206" width="122" height="64" rx="4" fill="#0F0F12" stroke="#F59E0B" stroke-width="1.3" />
+    <text x="823" y="232" text-anchor="middle" font-size="11" font-weight="700" fill="#FAFAFA">accel_x100</text>
+    <text x="823" y="250" text-anchor="middle" font-size="9" fill="#F59E0B">0.01 dB µm/s² · 2B</text>
+    <text x="823" y="285" text-anchor="middle" font-size="9" fill="#71717A">43..44</text>
+
+    <!-- 45..46 battery_mv 2B -->
+    <rect x="888" y="206" width="96" height="64" rx="4" fill="#0F0F12" stroke="#71717A" stroke-width="1.3" />
+    <text x="936" y="232" text-anchor="middle" font-size="11" font-weight="700" fill="#FAFAFA">batt_mv</text>
+    <text x="936" y="250" text-anchor="middle" font-size="9" fill="#A1A1AA">uint16 · 2B</text>
+    <text x="936" y="285" text-anchor="middle" font-size="9" fill="#71717A">45..46</text>
+
+    <!-- 47 seq 1B -->
+    <rect x="988" y="206" width="52" height="64" rx="4" fill="#0F0F12" stroke="#71717A" stroke-width="1.3" />
+    <text x="1014" y="232" text-anchor="middle" font-size="11" font-weight="700" fill="#FAFAFA">seq</text>
+    <text x="1014" y="250" text-anchor="middle" font-size="9" fill="#A1A1AA">1B</text>
+    <text x="1014" y="285" text-anchor="middle" font-size="9" fill="#71717A">47</text>
+
+    <!-- 48..49 crc16 2B -->
+    <rect x="1044" y="206" width="124" height="64" rx="4" fill="#0F0F12" stroke="#F43F5E" stroke-width="1.5" />
+    <text x="1106" y="232" text-anchor="middle" font-size="11.5" font-weight="700" fill="#FAFAFA">crc16_ccitt</text>
+    <text x="1106" y="250" text-anchor="middle" font-size="9.5" fill="#F43F5E">bytes 0..47 · 2B</text>
+    <text x="1106" y="285" text-anchor="middle" font-size="9" fill="#71717A">48..49</text>
+  </g>
+</svg>

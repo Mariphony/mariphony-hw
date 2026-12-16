@@ -1,63 +1,53 @@
 # mariphony-hw
 
+<p>
+  <img src="https://img.shields.io/badge/release-v0.1.1-0F0F12?style=flat-square&labelColor=09090B&color=38BDF8" alt="v0.1.1" />
+  <img src="https://img.shields.io/badge/BOM-%3C%24250%204--Ch%20Vector-0F0F12?style=flat-square&labelColor=09090B&color=10B981" alt="BOM <$250" />
+  <img src="https://img.shields.io/badge/firmware-C11%20%2B%20CTest%20(3%2F3)-0F0F12?style=flat-square&labelColor=09090B&color=F59E0B" alt="C11 Firmware" />
+  <img src="https://img.shields.io/badge/hardware-CERN--OHL--S%20v2-0F0F12?style=flat-square&labelColor=09090B&color=A1A1AA" alt="CERN-OHL-S v2" />
+</p>
+
 **Open-source 4-channel hydrophone + 3-axis vector-sensor electronics (`< $250` BOM), parametric deep-sea mechanical CAD, portable C11 Edge-AI firmware, and Python HIL calibration tools.**
 
-Commercial underwater acoustic recorders cost thousands of dollars, omit 3-axis particle-motion vector sensing, and force researchers to retrieve physical SD cards months later without real-time alerts. `mariphony-hw` provides a fully reproducible open-hardware stack: OpenSCAD pressure housings (`cad/`), a verified SPICE JFET analog front-end and BOM (`electronics/`), a host-testable C11 `no_std`/MCU firmware core with a compact **50-byte binary satellite/LoRa telemetry packet** (`firmware/`), and Python structural, battery-endurance, and `mariphony-spec` HIL calibration tools (`tools/`).
+![Mariphony 50-Byte Binary Satellite/LoRa Telemetry Packet Layout](docs/assets/telemetry-packet-50b.svg)
+
+Commercial underwater acoustic recorders cost thousands of dollars, omit 3-axis particle-motion vector sensing, and lack real-time edge alerts. `mariphony-hw` delivers a complete open-hardware stack verified in CI: OpenSCAD housings (`cad/`), SPICE JFET AFE & BOM (`electronics/`), C11 `no_std`/MCU firmware with byte-exact 50-byte CRC-16 telemetry (`firmware/`), and Python structural/power/HIL calibration utilities (`tools/`).
 
 ---
 
-## Visual Engineering Overview
+## Hardware Architecture, Power & Pressure Mechanics
 
-### 4-Channel Node Signal Chain & 50-Byte Telemetry Packet
-![4-channel hydrophone and vector-sensor hardware architecture and 50-byte binary telemetry packet layout](docs/assets/hardware_node_architecture.png)
-*Complete analog-to-telemetry signal chain (`P, Vx, Vy, Vz` + PPS eDNA sync) and byte-exact 50-byte binary alert packet verified for C11 ↔ Python parity with CRC-16-CCITT integrity.*
+![4-channel hydrophone and vector-sensor hardware architecture](docs/assets/hardware_node_architecture.png)
 
-### Battery Endurance & Deep-Sea Pressure Vessel Mechanics
 ![Sampling rate vs autonomous battery endurance across continuous and Edge-AI duty-cycled modes](docs/assets/endurance_vs_samplerate.png)
-*Generated from `mariphony_hw_tools.power_budget`: quantifies the exact trade-off between sampling rate (kHz) and multi-month autonomous endurance with Edge-AI wake gating.*
+*Generated from `mariphony_hw_tools.power_budget`: quantifies sample-rate vs. multi-month autonomous endurance with Edge-AI wake gating.*
 
 ![Safe operating depth vs wall thickness and abyssal pressure vessel CAD cross-section](docs/assets/pressure_vessel_safety.png)
 *Generated from `mariphony_hw_tools.pressure_vessel` (Lamé thick-walled stress, von Mises yield, and elastic buckling) paired with the parametric `deep_pressure_vessel.scad` cross-section.*
 
 ---
 
-## Subsystems & Architecture
+## Quickstart
 
-```mermaid
-flowchart LR
-    CAD["cad/<br/>coastal_node.scad<br/>deep_pressure_vessel.scad"] --> TOOLS["tools/ (Python)<br/>pressure_vessel · power_budget<br/>telemetry · calibration_bench"]
-    ELEC["electronics/<br/>bom.csv (< $250)<br/>preamp_afe.cir (SPICE)"] --> FW["firmware/ (C11 + CMake)<br/>ring_buffer · telemetry_packet<br/>edge_runner (INT8) · ctest"]
-    FW <-->|"50-byte binary parity"| TOOLS
-    TOOLS --> SPEC["mariphony-spec JSON<br/>SensorHardwareMetadata & CalibrationCurve"]
+```bash
+# Python engineering & HIL calibration tools
+cd tools && uv sync --extra dev && uv run pytest -q
+
+# C11 firmware build & host unit test suite
+cmake -S firmware -B firmware/build && cmake --build firmware/build --parallel && ctest --test-dir firmware/build --output-on-failure
 ```
+
+<details>
+<summary><strong>Subsystems &amp; File Map</strong></summary>
 
 | Subsystem | Key Artifacts |
 | :--- | :--- |
 | **`cad/`** | `coastal_node.scad` (copper anti-biofouling ring + AS568-232 O-ring glands), `deep_pressure_vessel.scad` (hemispherical/flat caps + M14 penetrator boss) |
-| **`electronics/`** | `bom.csv` (`<$250` 4-channel node BOM), `preamp_afe.cir` (JFET preamp + 2nd-order Sallen-Key Butterworth LPF, `fc = 23.74 kHz`, `~44.6 dB` total gain) |
-| **`firmware/`** | Portable C11 `ring_buffer`, `telemetry_packet` (50-byte binary + CRC-16-CCITT), `edge_runner` (INT8 spectral trigger), CMake + `ctest` (3/3 host suites) |
-| **`tools/`** | `pressure_vessel.py`, `power_budget.py`, `telemetry.py`, `calibration_bench.py` (incoherent platform self-noise characterization & `mariphony-spec` export) |
+| **`electronics/`** | `bom.csv` (`<$250` 4-channel node BOM), `preamp_afe.cir` (JFET preamp + 2nd-order Sallen-Key Butterworth LPF, `fc = 23.74 kHz`, `~44.6 dB` gain) |
+| **`firmware/`** | Portable C11 `ring_buffer`, `telemetry_packet` (50-byte binary + CRC-16-CCITT), `edge_runner` (INT8 spectral trigger), CMake + `ctest` (3/3 suites) |
+| **`tools/`** | `pressure_vessel.py`, `power_budget.py`, `telemetry.py`, `calibration_bench.py` (`mariphony-spec` `SensorHardwareMetadata` & `CalibrationCurve` export) |
 
----
-
-## Quickstart
-
-### Python Engineering & Calibration Tools
-```bash
-cd tools
-uv sync --extra dev
-uv run ruff check .
-uv run ruff format --check .
-uv run mypy src tests
-uv run pytest -q
-```
-
-### C11 Firmware & Host Unit Tests
-```bash
-cmake -S firmware -B firmware/build
-cmake --build firmware/build --parallel
-ctest --test-dir firmware/build --output-on-failure
-```
+</details>
 
 ---
 
@@ -72,19 +62,9 @@ ctest --test-dir firmware/build --output-on-failure
 
 ---
 
-## Mariphony Ecosystem
-
-Part of the 8-repository [**Mariphony**](https://github.com/Mariphony) ecosystem:
-[`mariphony-spec`](https://github.com/Mariphony/mariphony-spec) ·
-[`mariphony-physics`](https://github.com/Mariphony/mariphony-physics) ·
-[`mariphony-vault`](https://github.com/Mariphony/mariphony-vault) ·
-[`mariphony-ai`](https://github.com/Mariphony/mariphony-ai) ·
-[`mariphony-twin`](https://github.com/Mariphony/mariphony-twin) ·
-[`mariphony-policy`](https://github.com/Mariphony/mariphony-policy) ·
-[**`mariphony-hw`**](https://github.com/Mariphony/mariphony-hw) ·
-[`mariphony-studio`](https://github.com/Mariphony/mariphony-studio)
-
 ## Licensing
 
 - **Hardware Designs (`cad/`, `electronics/`)**: Open-source hardware licensed under **CERN-OHL-S v2** (Strongly Reciprocal).
 - **Software, Firmware & Tools (`firmware/`, `tools/`)**: Licensed under the **Apache License 2.0** (see [`LICENSE`](LICENSE)).
+
+**Mariphony Ecosystem:** [`mariphony-spec`](https://github.com/Mariphony/mariphony-spec) · [`mariphony-physics`](https://github.com/Mariphony/mariphony-physics) · [`mariphony-vault`](https://github.com/Mariphony/mariphony-vault) · [`mariphony-ai`](https://github.com/Mariphony/mariphony-ai) · [`mariphony-twin`](https://github.com/Mariphony/mariphony-twin) · [`mariphony-policy`](https://github.com/Mariphony/mariphony-policy) · [**`mariphony-hw`**](https://github.com/Mariphony/mariphony-hw) · [`mariphony-studio`](https://github.com/Mariphony/mariphony-studio)
