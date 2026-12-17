@@ -77,6 +77,34 @@ int main(void) {
     assert(res.vessel_band_energy > res.whale_band_energy);
     assert(strcmp(res.ontology_code, "ANT.SHIPPING") == 0);
 
+    /* 3. Test 4-quadrant active-intensity bearing estimation */
+    const double test_az[4] = {35.0, 140.0, 225.0, 315.0};
+    const double deg_to_rad = 3.14159265358979323846 / 180.0;
+    int32_t p_buf[256];
+    int32_t vx_buf[256];
+    int32_t vy_buf[256];
+    int32_t vz_buf[256];
+    for (int q = 0; q < 4; ++q) {
+        const double az_r = test_az[q] * deg_to_rad;
+        const double el_r = 15.0 * deg_to_rad;
+        const double ux = cos(el_r) * sin(az_r);
+        const double uy = cos(el_r) * cos(az_r);
+        const double uz = sin(el_r);
+        for (size_t i = 0u; i < 256u; ++i) {
+            const double wave = 10000.0 * sin(6.28318530717958647692 * 200.0 * ((double)i / 4000.0));
+            p_buf[i] = (int32_t)wave;
+            vx_buf[i] = (int32_t)(-wave * ux);
+            vy_buf[i] = (int32_t)(-wave * uy);
+            vz_buf[i] = (int32_t)(-wave * uz);
+        }
+        mariphony_edge_bearing_t brg;
+        assert(mariphony_edge_estimate_bearing(p_buf, vx_buf, vy_buf, vz_buf, 256u, &brg));
+        double err = fabs((double)brg.azimuth_deg - test_az[q]);
+        if (err > 180.0) err = 360.0 - err;
+        assert(err < 0.5);
+        assert(fabs((double)brg.elevation_deg - 15.0) < 0.5);
+    }
+
     printf("test_edge_runner: ALL PASSED\n");
     return 0;
 }

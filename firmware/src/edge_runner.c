@@ -1,5 +1,6 @@
 #include "edge_runner.h"
 
+#include <math.h>
 #include <string.h>
 
 static void copy_ontology_code(char dst[13], const char *src) {
@@ -170,5 +171,75 @@ bool mariphony_edge_run_spectral_baseline(
         out_result->confidence_u8 = (uint8_t)(conf > 255 ? 255 : conf);
     }
 
+    return true;
+}
+
+bool mariphony_edge_estimate_bearing(
+    const int32_t *p_samples,
+    const int32_t *vx_samples,
+    const int32_t *vy_samples,
+    const int32_t *vz_samples,
+    size_t num_samples,
+    mariphony_edge_bearing_t *out_bearing
+) {
+    if (p_samples == NULL || vx_samples == NULL || vy_samples == NULL ||
+        vz_samples == NULL || num_samples < 8u || out_bearing == NULL) {
+        return false;
+    }
+
+    double mean_p = 0.0;
+    double mean_vx = 0.0;
+    double mean_vy = 0.0;
+    double mean_vz = 0.0;
+    for (size_t i = 0u; i < num_samples; ++i) {
+        mean_p += (double)p_samples[i];
+        mean_vx += (double)vx_samples[i];
+        mean_vy += (double)vy_samples[i];
+        mean_vz += (double)vz_samples[i];
+    }
+    const double inv_n = 1.0 / (double)num_samples;
+    mean_p *= inv_n;
+    mean_vx *= inv_n;
+    mean_vy *= inv_n;
+    mean_vz *= inv_n;
+
+    double ix = 0.0;
+    double iy = 0.0;
+    double iz = 0.0;
+    for (size_t i = 0u; i < num_samples; ++i) {
+        const double dp = (double)p_samples[i] - mean_p;
+        ix += dp * ((double)vx_samples[i] - mean_vx);
+        iy += dp * ((double)vy_samples[i] - mean_vy);
+        iz += dp * ((double)vz_samples[i] - mean_vz);
+    }
+    ix *= inv_n;
+    iy *= inv_n;
+    iz *= inv_n;
+
+    const double mag = sqrt(ix * ix + iy * iy + iz * iz);
+    if (mag <= 1e-12) {
+        return false;
+    }
+
+    /* Bearing toward source is -I / ||I|| for outgoing-wave velocity sign */
+    const double ux = -ix / mag;
+    const double uy = -iy / mag;
+    double uz = -iz / mag;
+    if (uz > 1.0) uz = 1.0;
+    if (uz < -1.0) uz = -1.0;
+
+    const double rad_to_deg = 57.2957795130823208768;
+    double az = atan2(ux, uy) * rad_to_deg;
+    if (az < 0.0) {
+        az += 360.0;
+    }
+    if (az >= 360.0) {
+        az = 0.0;
+    }
+    const double el = asin(uz) * rad_to_deg;
+
+    out_bearing->azimuth_deg = (float)az;
+    out_bearing->elevation_deg = (float)el;
+    out_bearing->intensity_mag = (float)mag;
     return true;
 }

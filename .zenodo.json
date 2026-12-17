@@ -1,0 +1,32 @@
+{
+  "title": "mariphony-hw: Open-Source 4-Channel Vector Sensor Hardware, KiCad PCB & C11 Edge Firmware",
+  "description": "Sub-$250 open-source 4-channel hydrophone + 3-axis MEMS particle-motion vector sensor electronics (KiCad 8), parametric OpenSCAD pressure vessels, JCGM 100:2008 GUM calibration metrology, and portable C11 DMA + active-intensity bearing + 50-byte CRC-16 telemetry firmware.",
+  "upload_type": "software",
+  "version": "0.2.0",
+  "license": "Apache-2.0",
+  "creators": [
+    {
+      "name": "Saravanan, Anbu",
+      "affiliation": "Mariphony (GitHub: @Alphalite07)"
+    }
+  ],
+  "keywords": [
+    "open-hardware",
+    "hydrophone",
+    "vector-sensor",
+    "embedded-c",
+    "kicad"
+  ],
+  "related_identifiers": [
+    {
+      "identifier": "https://github.com/Mariphony/mariphony-hw",
+      "relation": "isSupplementTo",
+      "scheme": "url"
+    },
+    {
+      "identifier": "https://mariphony.github.io",
+      "relation": "isDocumentedBy",
+      "scheme": "url"
+    }
+  ]
+}

@@ -23,6 +23,10 @@ else()
     target_compile_options(mariphony_fw PRIVATE -Wall -Wextra -Werror -pedantic)
 endif()
 
+if(UNIX)
+    target_link_libraries(mariphony_fw PUBLIC m)
+endif()
+
 # CLI helper for cross-language Python <-> C telemetry parity verification
 add_executable(telemetry_cli tests/telemetry_cli.c)
 target_link_libraries(telemetry_cli PRIVATE mariphony_fw)

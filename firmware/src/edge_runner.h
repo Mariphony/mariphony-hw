@@ -72,6 +72,26 @@ bool mariphony_edge_run_spectral_baseline(
     mariphony_edge_result_t *out_result
 );
 
+/**
+ * On-device active acoustic intensity 3D bearing estimate (Nehorai & Paldi, 1994).
+ * Computed from collocated 4-channel (P, Vx, Vy, Vz) frames without modifying
+ * the 50-byte satellite telemetry wire format.
+ */
+typedef struct {
+    float azimuth_deg;   /* [0, 360) deg clockwise from North (+y) toward source */
+    float elevation_deg; /* [-90, 90] deg (+z Up) */
+    float intensity_mag; /* Active intensity magnitude (arbitrary ADC units^2) */
+} mariphony_edge_bearing_t;
+
+bool mariphony_edge_estimate_bearing(
+    const int32_t *p_samples,
+    const int32_t *vx_samples,
+    const int32_t *vy_samples,
+    const int32_t *vz_samples,
+    size_t num_samples,
+    mariphony_edge_bearing_t *out_bearing
+);
+
 #ifdef __cplusplus
 }
 #endif
