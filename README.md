@@ -1,7 +1,7 @@
 # mariphony-hw
 
 <p>
-  <img src="https://img.shields.io/badge/release-v0.2.0--dev-0F0F12?style=flat-square&labelColor=09090B&color=38BDF8" alt="v0.2.0-dev" />
+  <img src="https://img.shields.io/badge/release-v0.2.0--dev-0F0F12?style=flat-square&labelColor=09090B&color=38BDF8" alt="v0.2.0-dev" /> [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25317161.svg)](https://doi.org/10.5281/zenodo.25317161)
   <img src="https://img.shields.io/badge/BOM-%3C%24250%204--Ch%20Vector-0F0F12?style=flat-square&labelColor=09090B&color=10B981" alt="BOM <$250" />
   <img src="https://img.shields.io/badge/EDA-KiCad%208%20%2B%20SPICE-0F0F12?style=flat-square&labelColor=09090B&color=38BDF8" alt="KiCad 8 + SPICE" />
   <img src="https://img.shields.io/badge/firmware-C11%20HAL%20%2B%20CTest%20(4%2F4)-0F0F12?style=flat-square&labelColor=09090B&color=F59E0B" alt="C11 HAL Firmware" />
