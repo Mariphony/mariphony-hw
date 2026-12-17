@@ -48,7 +48,7 @@ cmake -S firmware -B firmware/build && cmake --build firmware/build --parallel &
 | :--- | :--- |
 | **`cad/`** | `coastal_node.scad` (copper anti-biofouling ring + AS568-232 O-ring glands), `deep_pressure_vessel.scad` (hemispherical/flat caps + M14 penetrator boss) |
 | **`electronics/`** | `kicad/mariphony_node.kicad_sch` & `.kicad_pcb` (1:1 verified against `bom.csv`), `preamp_afe.cir` (JFET preamp + 2nd-order Sallen-Key Butterworth LPF, `fc = 23.74 kHz`, `~44.6 dB` gain) |
-| **`firmware/`** | Portable C11 `ring_buffer`, `telemetry_packet` (50-byte binary + CRC-16-CCITT), `edge_runner` (INT8 spectral trigger), `hal/adc_dma_hal.h` & `hal/stm32u5_esp32s3_hal.c`, CMake + `ctest` (4/4 suites) |
+| **`firmware/`** | Portable C11 `ring_buffer`, `telemetry_packet` (50-byte binary + CRC-16-CCITT), `edge_runner` (INT8 spectral trigger + `mariphony_edge_estimate_bearing` 3D active-intensity bearing), `hal/adc_dma_hal.h` & `hal/stm32u5_esp32s3_hal.c`, CMake + `ctest` (4/4 suites) |
 | **`tools/`** | `pressure_vessel.py`, `power_budget.py`, `telemetry.py`, `calibration_bench.py` (JCGM 100:2008 GUM `u_c`/`U` + `mariphony-spec` `CalibrationCurve` export) |
 
 </details>
@@ -64,6 +64,7 @@ See [`CITATION.cff`](CITATION.cff) for machine-readable citation metadata (CFF 1
 | Metrological calibration uncertainty propagation (`calibration_bench.py`) | JCGM 100:2008 (GUM 1995 with minor corrections / ISO/IEC Guide 98-3). *Evaluation of measurement data — Guide to the expression of uncertainty in measurement*. Bureau International des Poids et Mesures (BIPM). |
 | Standardized underwater acoustic quantities & calibration metadata | ISO 18405:2017. *Underwater acoustics — Terminology*. International Organization for Standardization. |
 | 3-axis particle-motion vector sensing alongside pressure hydrophones | Nedelec, S. L., Campbell, J., Radford, A. N., Simpson, S. D., & Merchant, N. D. (2016). Particle motion: the missing link in underwater acoustic ecology. *Methods in Ecology and Evolution*, 7(7), 836–842. https://doi.org/10.1111/2041-210X.12544 |
+| On-device 4-channel active-intensity 3D bearing (`edge_runner.c`) | Nehorai, A., & Paldi, E. (1994). Acoustic vector-sensor array processing. *IEEE Transactions on Signal Processing*, 42(9), 2481–2491. https://doi.org/10.1109/78.317869 |
 | Fish & invertebrate sensitivity justifying MEMS accelerometer vector channels | Popper, A. N., & Hawkins, A. D. (2018). The importance of particle motion to fishes and invertebrates. *The Journal of the Acoustical Society of America*, 143(1), 470–488. https://doi.org/10.1121/1.5021594 |
 | Ocean Sound EOV calibration curve & platform self-noise metadata export | Tyack, P., et al. (2023). *Ocean Sound Essential Ocean Variable Implementation Plan*. IQOE / SCOR / POGO, Zenodo. https://doi.org/10.5281/zenodo.10067187 |
 | Underwater transducer electroacoustics & hydrophone sensitivity | Urick, R. J. (1983). *Principles of Underwater Sound* (3rd ed.). McGraw-Hill; Kinsler, L. E., Frey, A. R., Coppens, A. B., & Sanders, J. V. (2000). *Fundamentals of Acoustics* (4th ed.). Wiley. |
